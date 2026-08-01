@@ -40,9 +40,10 @@ Supported formats are auto-detected by their column headers:
     Amazon #:       Empty column added for manual order number entry
 
   penfed (PenFed credit card):
-    Input columns:  Date, Description, Amount
+    Input columns:  Date, Description, Amount, Merchant Category (optional)
     Sign logic:     Input Amount is already signed (purchases negative, payments positive);
                     negate to get output convention (purchases positive, payments negative)
+    Category:       Set to Merchant Category value when present, else empty
 
 Output columns for all formats: Date, Amount, Description, Category, Tag, Source
   (plus Amazon # for amazon format)
@@ -98,7 +99,7 @@ def detect_format(fieldnames, source):
         return "atlanticunion"
     if "Type" in fieldnames and "Memo" in fieldnames:
         return "amazon" if source == "amazon" else "chase"
-    if fieldnames == ["Date", "Description", "Amount"]:
+    if set(fieldnames) in ({"Date", "Description", "Amount"}, {"Date", "Description", "Amount", "Merchant Category"}):
         return "penfed"
     raise ValueError(f"Unrecognized CSV format. Headers: {fieldnames}")
 
@@ -196,7 +197,7 @@ def transform_penfed(rows, source):
             "Date": fmt_date(row["Date"]),
             "Amount": amount,
             "Description": row["Description"],
-            "Category": "",
+            "Category": row.get("Merchant Category", ""),
             "Tag": "",
             "Source": source,
         })
