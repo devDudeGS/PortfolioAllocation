@@ -8,8 +8,10 @@ def analyze_data():
     all_data = get_data()
     all_data_df = clean_data(all_data)
 
-    previous_months_to_analyze = 12 * 2
-    graph_data(all_data_df, previous_months_to_analyze)
+    calculate_gift_history(all_data_df)
+
+    # previous_months_to_analyze = 12 * 2
+    # graph_data(all_data_df, previous_months_to_analyze)
 
 
 def get_data():
@@ -142,6 +144,54 @@ def graph_monthly_income_data(data):
 
     plot_and_save(column_1, column_2, data, file_name, 0,
                   title, x_label, y_label)
+
+
+def calculate_gift_history(data):
+    data = add_income_and_gift_colums(data)
+    years_to_calculate = [2019, 2020, 2021, 2022, 2023, 2024]
+    find_gift_history_per_year(data, years_to_calculate)
+
+
+def add_income_and_gift_colums(data):
+    data['post_tax_income'] = data['income_total'] + data['additional_paycheck_deductions']
+    data['total_gifts'] = data['budgeting_gifts'] + data['budgeting_xmas']
+    return data
+
+
+def find_gift_history_per_year(data, years_to_calculate):
+    for year in years_to_calculate:
+        year_str = str(year)
+        year_data = data.copy()
+        first_date = year_str + '-01-01'
+        year_data = drop_index_before_date(year_data, first_date)
+        last_date = year_str + '-12-31'
+        year_data = drop_index_after_date(year_data, last_date)
+        income_total = year_data['post_tax_income'].sum()
+        gift_total = year_data['total_gifts'].sum()
+        xmas_total = year_data['budgeting_xmas'].sum()
+        gift_perc = round(gift_total/income_total, 4)*100
+        gift_perc_str = str(gift_perc) + '%'
+        print()
+        print("Gift History in ", year_str)
+        print("Total post-tax income: ", income_total)
+        print("Total Christmas gifts spent: ", xmas_total)
+        print("Total gifts spent: ", gift_total)
+        print("Percentage of income: ", gift_perc_str)
+        print()
+
+
+def drop_index_before_date(data, date):
+    """
+    Drop rows with index before a given date.
+    """
+    return data[data.index >= date]
+
+
+def drop_index_after_date(data, date):
+    """
+    Drop rows with index after a given date.
+    """
+    return data[data.index <= date]
 
 
 if __name__ == "__main__":
