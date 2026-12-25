@@ -221,3 +221,6 @@ graphs/
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+# Mac
+.DS_Store
